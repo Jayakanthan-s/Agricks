@@ -1,0 +1,52 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-slate-50 text-slate-900 font-sans antialiased selection:bg-blue-500 selection:text-white;
+  }
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  @apply bg-slate-100;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-slate-300 rounded-full hover:bg-slate-400 transition-colors;
+}
+
+/* Glass / Panel utility classes */
+.glass-panel {
+  @apply bg-white backdrop-blur-md border border-slate-200/90 shadow-lg shadow-slate-200/30;
+}
+
+.glass-card {
+  @apply bg-slate-100/65 backdrop-blur-sm border border-slate-200/70 shadow-sm;
+}
+
+.glass-input {
+  @apply bg-white border border-slate-200 text-slate-900 focus:border-blue-500 focus:ring-1 focus:ring-blue-500/50 rounded-lg outline-none transition-all;
+}
+
+/* Subtle radial background glow */
+.radial-glow {
+  background: radial-gradient(circle 800px at 50% -200px, rgba(59, 130, 246, 0.06), transparent 80%);
+}
+
+@keyframes rundown {
+  from { width: 100%; }
+  to { width: 0%; }
+}
+
+.animate-rundown {
+  animation: rundown 5s linear forwards;
+}

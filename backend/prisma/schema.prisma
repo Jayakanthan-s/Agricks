@@ -1,0 +1,147 @@
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id          String          @id @default(auto()) @map("_id") @db.ObjectId
+  email       String          @unique
+  name        String?
+  avatar      String?
+  role        String          @default("Researcher")
+  password    String?
+  memberships ProjectMember[]
+}
+
+model Project {
+  id          String          @id @default(auto()) @map("_id") @db.ObjectId
+  name        String
+  inviteCode  String          @unique
+  members     ProjectMember[]
+  materials   Material[]
+  batches     Batch[]
+}
+
+model ProjectMember {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  projectId String   @db.ObjectId
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  userId    String   @db.ObjectId
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role      String   @default("Member") // Owner, Member
+}
+
+model Material {
+  id          String          @id @default(auto()) @map("_id") @db.ObjectId
+  projectId   String          @db.ObjectId
+  project     Project         @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  name        String
+  description String?
+  batches     BatchMaterial[]
+
+  @@unique([projectId, name])
+}
+
+model Batch {
+  id               String          @id @default(auto()) @map("_id") @db.ObjectId
+  projectId        String          @db.ObjectId
+  project          Project         @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  batch_name       String
+  batch_code       String
+  casting_date     DateTime
+  number_of_bricks Int
+  materials        BatchMaterial[]
+  bricks           Brick[]
+
+  @@unique([projectId, batch_code])
+}
+
+model BatchMaterial {
+  id            String    @id @default(auto()) @map("_id") @db.ObjectId
+  batch_id      String    @db.ObjectId
+  batch         Batch     @relation(fields: [batch_id], references: [id], onDelete: Cascade)
+  material_id   String?   @db.ObjectId
+  material      Material? @relation(fields: [material_id], references: [id], onDelete: Cascade)
+  material_name String
+  weight        Float?
+  volume        Float?
+}
+
+model Brick {
+  id           String    @id @default(auto()) @map("_id") @db.ObjectId
+  brick_name   String
+  batch_id     String    @db.ObjectId
+  batch        Batch     @relation(fields: [batch_id], references: [id], onDelete: Cascade)
+  casting_date DateTime
+  curing_start DateTime?
+  curing_end   DateTime?
+  status       String    @default("Created")
+  length       Float?
+  breadth      Float?
+  height       Float?
+  weight       Float?
+  image        String?
+  remarks      String?
+
+  ctmTest             CTMTest?
+  flexuralTest        FlexuralTest?
+  waterAbsorptionTest WaterAbsorptionTest?
+  acidCuringTest      AcidCuringTest?
+  customTests         CustomTest[]
+}
+
+model CustomTest {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  brick_id   String   @db.ObjectId
+  brick      Brick    @relation(fields: [brick_id], references: [id], onDelete: Cascade)
+  test_name  String
+  value      Float
+  unit       String
+  test_date  DateTime
+  notes      String?
+}
+
+model CTMTest {
+  id                   String   @id @default(auto()) @map("_id") @db.ObjectId
+  brick_id             String   @unique @db.ObjectId
+  brick                Brick    @relation(fields: [brick_id], references: [id], onDelete: Cascade)
+  load                 Float
+  compressive_strength Float
+  test_date            DateTime
+}
+
+model FlexuralTest {
+  id                String   @id @default(auto()) @map("_id") @db.ObjectId
+  brick_id          String   @unique @db.ObjectId
+  brick                Brick    @relation(fields: [brick_id], references: [id], onDelete: Cascade)
+  load              Float
+  flexural_strength Float
+  test_date         DateTime
+}
+
+model WaterAbsorptionTest {
+  id         String    @id @default(auto()) @map("_id") @db.ObjectId
+  brick_id   String    @unique @db.ObjectId
+  brick      Brick     @relation(fields: [brick_id], references: [id], onDelete: Cascade)
+  dry_weight Float
+  wet_weight Float?
+  percentage Float?
+  start_date DateTime
+  end_date   DateTime
+  test_date  DateTime?
+}
+
+model AcidCuringTest {
+  id                    String    @id @default(auto()) @map("_id") @db.ObjectId
+  brick_id              String    @unique @db.ObjectId
+  brick                 Brick     @relation(fields: [brick_id], references: [id], onDelete: Cascade)
+  start_date            DateTime
+  end_date              DateTime
+  load                  Float?
+  compressive_strength  Float?
+  test_date             DateTime?
+}
