@@ -54,9 +54,9 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
               error
                 ? "border-red-400 focus:ring-red-500/30 focus:border-red-400"
                 : "border-slate-200 hover:border-slate-300",
-              icon && iconPosition === "left" && "pl-10",
-              icon && iconPosition === "right" && "pr-10",
-              suffix && "pr-10",
+              (icon && iconPosition === "left") ? "pl-10" : "",
+              (icon && iconPosition === "right") ? "pr-10" : "",
+              suffix ? "pr-10" : "",
               className
             )}
             {...props}

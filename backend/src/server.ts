@@ -50,11 +50,10 @@ app.get("/api/health", (req, res) => {
 app.listen(PORT, async () => {
   console.log(`AgroBrick Backend listening on port ${PORT}`);
   try {
-    console.log("Connecting to MongoDB...");
+    console.log("[mongodb] Connecting...");
     await prisma.$connect();
-    console.log("✅ MongoDB connection is established successfully via Prisma Client.");
+    console.log("[mongodb] Connected successfully.");
   } catch (error) {
-    console.error("❌ MongoDB connection failed on startup:", error);
+    console.error("[mongodb] Connection failed on startup:", error);
   }
 });
-// Force watch restart with new env configs
