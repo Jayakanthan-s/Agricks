@@ -2,12 +2,17 @@ import { Request, Response } from "express";
 import { prisma } from "../config/db.js";
 import { calculateAndStoreBrickStatus } from "./brickController.js";
 
+function getBrickId(req: Request): string {
+  const id = req.params.id;
+  return Array.isArray(id) ? id[0] : id;
+}
+
 /**
  * 1. CTM Test
  * Compressive Strength (MPa) = Load (kN) * 1000 / (Length * Breadth)
  */
 export async function addOrUpdateCtmTest(req: Request, res: Response): Promise<void> {
-  const { id: brick_id } = req.params; // brick_id
+  const brick_id = getBrickId(req);
   const { load, test_date } = req.body;
 
   if (load === undefined || !test_date) {
@@ -76,7 +81,7 @@ export async function addOrUpdateCtmTest(req: Request, res: Response): Promise<v
  * Flexural Strength (MPa) = 3 * Load (kN) * 1000 * Span (mm) / (2 * Breadth * Height^2)
  */
 export async function addOrUpdateFlexuralTest(req: Request, res: Response): Promise<void> {
-  const { id: brick_id } = req.params;
+  const brick_id = getBrickId(req);
   const { load, test_date, span } = req.body;
 
   if (load === undefined || !test_date) {
@@ -149,7 +154,7 @@ export async function addOrUpdateFlexuralTest(req: Request, res: Response): Prom
  * Set dry weight and calculate end_date (+7 days)
  */
 export async function startWaterAbsorptionTest(req: Request, res: Response): Promise<void> {
-  const { id: brick_id } = req.params;
+  const brick_id = getBrickId(req);
   const { dry_weight, start_date } = req.body;
 
   if (dry_weight === undefined || !start_date) {
@@ -213,7 +218,7 @@ export async function startWaterAbsorptionTest(req: Request, res: Response): Pro
  * Save wet weight, calculate percentage: (wet_weight - dry_weight) / dry_weight * 100
  */
 export async function completeWaterAbsorptionTest(req: Request, res: Response): Promise<void> {
-  const { id: brick_id } = req.params;
+  const brick_id = getBrickId(req);
   const { wet_weight, test_date } = req.body;
 
   if (wet_weight === undefined || !test_date) {
@@ -268,7 +273,7 @@ export async function completeWaterAbsorptionTest(req: Request, res: Response): 
 }
 
 export async function addCustomTest(req: Request, res: Response): Promise<void> {
-  const { id: brick_id } = req.params;
+  const brick_id = getBrickId(req);
   const { test_name, value, unit, test_date, notes } = req.body;
 
   if (!test_name || value === undefined || !unit || !test_date) {
@@ -315,7 +320,7 @@ export async function addCustomTest(req: Request, res: Response): Promise<void> 
  * 8. Acid Curing Test - Start
  */
 export async function startAcidCuring(req: Request, res: Response): Promise<void> {
-  const { id: brick_id } = req.params;
+  const brick_id = getBrickId(req);
   const { start_date } = req.body;
 
   if (!start_date) {
@@ -370,7 +375,7 @@ export async function startAcidCuring(req: Request, res: Response): Promise<void
  * 9. Acid Curing Test - Complete
  */
 export async function completeAcidCuring(req: Request, res: Response): Promise<void> {
-  const { id: brick_id } = req.params;
+  const brick_id = getBrickId(req);
   const { load, test_date } = req.body;
 
   if (load === undefined || !test_date) {

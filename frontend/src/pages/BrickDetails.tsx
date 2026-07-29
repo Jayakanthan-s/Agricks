@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { api } from "../hooks/useApi";
+import { api, API_ORIGIN } from "../hooks/useApi";
 import {
   ArrowLeft,
   Scale,
@@ -525,7 +525,7 @@ export const BrickDetails: React.FC = () => {
             <div className="h-48 bg-slate-100 border-b border-slate-200 flex items-center justify-center relative overflow-hidden">
               {brick.image ? (
                 <img
-                  src={brick.image.startsWith("/") ? `http://localhost:5000${brick.image}` : brick.image}
+                  src={brick.image.startsWith("/") ? `${API_ORIGIN}${brick.image}` : brick.image}
                   alt={brick.brick_name}
                   className="object-cover w-full h-full"
                 />

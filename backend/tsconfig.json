@@ -11,5 +11,11 @@
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true
   },
-  "include": ["src/**/*"]
+  "include": ["src/**/*"],
+  "exclude": [
+    "src/check-db.ts",
+    "src/migrate-batch-code.ts",
+    "src/run-raw-migration.ts",
+    "src/test-flow.ts"
+  ]
 }

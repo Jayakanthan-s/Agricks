@@ -39,7 +39,7 @@ export const Login: React.FC = () => {
       });
       if (res.data.success) {
         setForgotSuccess("Simulated reset link verification sent!");
-        setResetLink(`http://localhost:5173/reset-password?token=${res.data.token}`);
+        setResetLink(`${window.location.origin}/reset-password?token=${res.data.token}`);
       }
     } catch (err: any) {
       console.error(err);

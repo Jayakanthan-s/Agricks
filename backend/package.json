@@ -4,7 +4,7 @@
   "main": "src/server.ts",
   "scripts": {
     "dev": "npx tsx watch src/server.ts",
-    "build": "npx tsc",
+    "build": "prisma generate && npx tsc",
     "start": "node dist/server.js",
     "db:push": "prisma db push",
     "db:studio": "prisma studio"

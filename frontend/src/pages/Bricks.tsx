@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { api } from "../hooks/useApi";
+import { api, API_ORIGIN } from "../hooks/useApi";
 import { Link } from "react-router-dom";
 import { Search, Filter, Grid3X3, Calendar, Layers, FlaskRound as Flask } from "lucide-react";
 import { SectionHeader } from "../components/SectionHeader";
@@ -185,7 +185,7 @@ export const Bricks: React.FC = () => {
                 <div className="h-36 bg-slate-100 border-b border-slate-200 flex items-center justify-center relative overflow-hidden">
                   {b.image ? (
                     <img
-                      src={b.image.startsWith("/") ? `http://localhost:5000${b.image}` : b.image}
+                      src={b.image.startsWith("/") ? `${API_ORIGIN}${b.image}` : b.image}
                       alt={b.brick_name}
                       className="object-cover w-full h-full group-hover:scale-105 transition-transform duration-300"
                     />

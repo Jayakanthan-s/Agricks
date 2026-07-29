@@ -1,35 +1,11 @@
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
-import path from "path";
 import fs from "fs";
+import path from "path";
 
 // Load environment variables
 dotenv.config();
-
-// Auto-copy logo from Downloads on startup if any download*.png/jpg/jpeg/webp changes
-(() => {
-  try {
-    const logoSource = "C:\\Users\\91809\\.gemini\\antigravity\\brain\\6e8090eb-1ac6-4eb6-a8a3-b7f3b932e11b\\media__1784572219381.png";
-    const targetPath = path.join(__dirname, "../../frontend/public/logo.png");
-
-    if (fs.existsSync(logoSource)) {
-      console.log(`[Logo-Sync] Copying uploaded logo: ${logoSource} to ${targetPath}`);
-      fs.copyFileSync(logoSource, targetPath);
-
-      // Also copy to frontend/dist/logo.png in case the build/cache serves from dist
-      const distPath = path.join(__dirname, "../../frontend/dist/logo.png");
-      const distDir = path.dirname(distPath);
-      if (fs.existsSync(distDir)) {
-        fs.copyFileSync(logoSource, distPath);
-      }
-    } else {
-      console.warn(`[Logo-Sync] Logo source does not exist: ${logoSource}`);
-    }
-  } catch (err: any) {
-    console.warn("[Logo-Sync] Failed automatically copying logo:", err.message);
-  }
-})();
 
 // Initialize Express
 const app = express();
