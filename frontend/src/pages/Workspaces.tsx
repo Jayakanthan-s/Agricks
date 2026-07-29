@@ -309,7 +309,7 @@ export const Workspaces: React.FC = () => {
             {/* Workspaces List */}
             <div className={panelClass}>
                 <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider mb-4 font-sans">Your Workspaces</h3>
-                <div className="overflow-hidden rounded-2xl border border-slate-150 bg-white">
+                <div className="overflow-x-auto rounded-2xl border border-slate-150 bg-white">
                     <table className="min-w-full divide-y divide-slate-150">
                         <thead className="bg-slate-50/70">
                             <tr className="text-left text-xs font-semibold uppercase tracking-[0.12em] text-slate-400 font-sans">

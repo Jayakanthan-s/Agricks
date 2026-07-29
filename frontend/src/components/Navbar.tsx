@@ -380,6 +380,9 @@ export const Navbar: React.FC = () => {
         <Link to="/reports" className={linkClass("/reports")}>
           <FileBarChart className="h-4 w-4" />
         </Link>
+        <Link to="/workspaces" className={linkClass("/workspaces")}>
+          <Briefcase className="h-4 w-4" />
+        </Link>
       </div>
     </nav>
   );
