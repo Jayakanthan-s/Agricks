@@ -73,6 +73,7 @@ export const Login: React.FC = () => {
 
   const handleGoogleCredentialResponse = async (response: any) => {
     setError(null);
+    setLoading(true);
 
     try {
       const res = await api.post("/auth/google", {
@@ -84,6 +85,7 @@ export const Login: React.FC = () => {
       setError(
         err.response?.data?.message || "Failed to sign in with Google."
       );
+      setLoading(false);
     }
   };
 
@@ -229,9 +231,9 @@ export const Login: React.FC = () => {
               loading={loading}
               className="w-full relative z-10"
               size="lg"
-              icon={<LogIn className="h-4 w-4" />}
+              icon={!loading ? <LogIn className="h-4 w-4" /> : undefined}
             >
-              Sign In
+              {loading ? "Authenticating..." : "Sign In"}
             </Button>
           </form>
 
