@@ -1,6 +1,0 @@
-mongo db : & "C:\Program Files\MongoDB\Server\8.3\bin\mongod.exe" --replSet rs0 --port 27018
-
-backend : npm run dev
-
-frontend : npm run dev
-
