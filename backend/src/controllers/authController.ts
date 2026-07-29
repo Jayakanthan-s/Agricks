@@ -219,7 +219,7 @@ export async function login(req: Request, res: Response): Promise<void> {
 
     res.status(401).json({
       success: false,
-      message: "Invalid credentials. Use admin/admin123 for Admin or researcher/research123 for Research Team.",
+      message: "Invalid username or password",
     });
   } catch (err: any) {
     console.error(err);
