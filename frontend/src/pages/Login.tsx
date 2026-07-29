@@ -235,16 +235,21 @@ export const Login: React.FC = () => {
             </Button>
           </form>
 
-          {/* Divider */}
-          <div className="relative flex items-center justify-center my-6">
-            <div className="absolute inset-y-1/2 w-full border-t border-slate-200"></div>
-            <span className="relative bg-white px-4 text-xs font-semibold text-slate-400 uppercase tracking-widest font-sans">or</span>
-          </div>
+          {role === "Research Team" && (
+            <>
+              {/* Divider */}
+              <div className="relative flex items-center justify-center my-6">
+                <div className="absolute inset-y-1/2 w-full border-t border-slate-200"></div>
+                <span className="relative bg-white px-4 text-xs font-semibold text-slate-400 uppercase tracking-widest font-sans">or</span>
+              </div>
 
-          {/* Google SSO Login Button */}
-          <div className="flex flex-col gap-3 items-center justify-center w-full">
-            <div id="google-signin-btn" className="flex justify-center w-full" />
-          </div>
+              {/* Google SSO Login Button */}
+              <div className="flex flex-col gap-3 items-center justify-center w-full">
+                <div id="google-signin-btn" className="flex justify-center w-full" />
+              </div>
+            </>
+          )}
+
         </div>
 
         {/* Footer */}
