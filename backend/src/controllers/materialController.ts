@@ -68,10 +68,23 @@ export async function updateMaterial(req: Request, res: Response): Promise<void>
       return;
     }
 
+    // Fetch old material to calculate diffs
+    const oldMaterial = await prisma.material.findUnique({ where: { id: materialId } });
+
     const material = await prisma.material.update({
       where: { id: materialId },
       data: { name, description },
     });
+
+    // Compute diffs
+    const changes: string[] = [];
+    if (oldMaterial) {
+      if (oldMaterial.name !== material.name) changes.push(`name to "${material.name}"`);
+      if (oldMaterial.description !== material.description && (oldMaterial.description || material.description)) {
+        changes.push(`description`);
+      }
+    }
+    const diffString = changes.length > 0 ? ` (Changed: ${changes.join(", ")})` : "";
 
     const projectId = await getActiveProjectId(req);
     const userId = getActiveUserId(req);
@@ -79,7 +92,7 @@ export async function updateMaterial(req: Request, res: Response): Promise<void>
       projectId,
       userId,
       action: "updated_material",
-      description: `Updated material "${material.name}"`,
+      description: `Updated material "${oldMaterial?.name || material.name}"${diffString}`,
       entityType: "Material",
       entityId: material.id,
     });

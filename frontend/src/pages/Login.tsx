@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import { api } from "../hooks/useApi";
-import { Flame, Shield, Users, Lock, LogIn, AlertCircle, KeyRound, CheckCircle2 } from "lucide-react";
+import { Shield, Users, Lock, LogIn, AlertCircle, KeyRound, CheckCircle2 } from "lucide-react";
 import { Button } from "../components/ui/Button";
 import { Input } from "../components/ui/Input";
 
@@ -127,12 +127,21 @@ export const Login: React.FC = () => {
         <div className="bg-white border border-slate-200 rounded-2xl p-8 shadow-xl shadow-slate-200/60">
           {/* Brand Header */}
           <div className="flex flex-col items-center text-center mb-8">
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-500/10 text-blue-500 border border-blue-500/30 mb-4 group-hover:bg-blue-500/15 transition-colors">
-              <Flame className="h-7 w-7" />
+            <div className="flex items-center justify-center mb-6">
+              <img
+                src="/logo.png"
+                alt="Logo"
+                className="h-16 w-auto object-contain"
+                onError={(e) => {
+                  e.currentTarget.style.display = "none";
+                  const fallback = document.getElementById("brand-fallback-login");
+                  if (fallback) fallback.style.display = "block";
+                }}
+              />
+              <h2 id="brand-fallback-login" className="text-2xl font-bold tracking-tight text-slate-800" style={{ display: "none" }}>
+                CONSOLE
+              </h2>
             </div>
-            <h2 className="text-2xl font-bold tracking-tight text-slate-800">
-              AGR<span className="text-blue-600">ICKS</span>
-            </h2>
             <p className="text-sm text-slate-550 mt-1.5 font-sans">
               Sustainable Brick Research Monitoring System
             </p>
@@ -240,7 +249,7 @@ export const Login: React.FC = () => {
 
         {/* Footer */}
         <p className="text-center text-[10px] text-slate-400 mt-6 tracking-wider uppercase">
-          Agricks Research Platform v1.0
+          Research Platform v1.0
         </p>
       </div>
 

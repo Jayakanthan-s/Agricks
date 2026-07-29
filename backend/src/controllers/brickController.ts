@@ -187,6 +187,8 @@ export async function updateBrickDetails(req: Request, res: Response): Promise<v
       data.image = imageUrl;
     }
 
+    const oldBrick = await prisma.brick.findUnique({ where: { id: brickId } });
+
     const updatedBrick = await prisma.brick.update({
       where: { id: brickId },
       data,
@@ -215,13 +217,26 @@ export async function updateBrickDetails(req: Request, res: Response): Promise<v
       },
     });
 
+    // Construct detailed diffs for the audit log
+    const changes: string[] = [];
+    if (oldBrick) {
+      if (oldBrick.length !== updatedBrick.length) changes.push(`length (${oldBrick.length ?? 'null'} → ${updatedBrick.length ?? 'null'})`);
+      if (oldBrick.breadth !== updatedBrick.breadth) changes.push(`breadth (${oldBrick.breadth ?? 'null'} → ${updatedBrick.breadth ?? 'null'})`);
+      if (oldBrick.height !== updatedBrick.height) changes.push(`height (${oldBrick.height ?? 'null'} → ${updatedBrick.height ?? 'null'})`);
+      if (oldBrick.weight !== updatedBrick.weight) changes.push(`weight (${oldBrick.weight ?? 'null'} → ${updatedBrick.weight ?? 'null'})`);
+      if (req.file) changes.push(`imagery`);
+      if (oldBrick.remarks !== updatedBrick.remarks && (oldBrick.remarks || updatedBrick.remarks)) changes.push(`remarks`);
+    }
+
+    const diffString = changes.length > 0 ? `. Changed: ${changes.join(", ")}` : "";
+
     const projectId = await getActiveProjectId(req);
     const userId = getActiveUserId(req);
     await logActivity({
       projectId,
       userId,
       action: "updated_brick",
-      description: `Updated physical properties or imagery for brick ${completeBrick?.brick_name}`,
+      description: `Updated properties for brick ${completeBrick?.brick_name}${diffString}`,
       entityType: "Brick",
       entityId: brickId,
     });

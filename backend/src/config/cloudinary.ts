@@ -61,8 +61,8 @@ export async function uploadImage(file: Express.Multer.File): Promise<string> {
       fs.unlinkSync(file.path);
     }
 
-    // Return static serve path
-    const baseUrl = process.env.API_BASE_URL || `http://localhost:${process.env.PORT || 5000}`;
+    // Return static serve path using Render's native remote URL if available
+    const baseUrl = process.env.RENDER_EXTERNAL_URL || process.env.API_BASE_URL || `http://localhost:${process.env.PORT || 5000}`;
     return `${baseUrl}/uploads/${newFilename}`;
   }
 }
