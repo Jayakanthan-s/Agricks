@@ -15,6 +15,7 @@ model User {
   role        String          @default("Researcher")
   password    String?
   memberships ProjectMember[]
+  activityLogs ActivityLog[]
 }
 
 model Project {
@@ -24,6 +25,7 @@ model Project {
   members     ProjectMember[]
   materials   Material[]
   batches     Batch[]
+  activities  ActivityLog[]
 }
 
 model ProjectMember {
@@ -144,4 +146,19 @@ model AcidCuringTest {
   load                  Float?
   compressive_strength  Float?
   test_date             DateTime?
+}
+
+model ActivityLog {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  projectId   String   @db.ObjectId
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  userId      String?  @db.ObjectId
+  user        User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  
+  action      String   // E.g., "created_batch", "deleted_material", "updated_brick"
+  description String   // E.g., "Created Batch 'Foundation 1'"
+  entityType  String   // "Batch", "Brick", "Material", "ProjectRole"
+  entityId    String?  // Reference ID of the entity that was affected
+  
+  createdAt   DateTime @default(now())
 }

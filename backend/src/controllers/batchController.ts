@@ -1,5 +1,6 @@
 import { Request, Response } from "express";
-import { prisma, getActiveProjectId } from "../config/db.js";
+import { prisma, getActiveProjectId, getActiveUserId } from "../config/db.js";
+import { logActivity } from "../utils/activityLogger.js";
 
 export async function getBatches(req: Request, res: Response): Promise<void> {
   try {
@@ -110,6 +111,16 @@ export async function createBatch(req: Request, res: Response): Promise<void> {
       },
     });
 
+    const userId = getActiveUserId(req);
+    await logActivity({
+      projectId,
+      userId,
+      action: "created_batch",
+      description: `Created new batch "${completeBatch?.batch_code}" with ${numBricks} bricks`,
+      entityType: "Batch",
+      entityId: completeBatch?.id,
+    });
+
     res.status(201).json(completeBatch);
   } catch (error: any) {
     console.error("Batch creation failed:", error);
@@ -124,6 +135,17 @@ export async function deleteBatch(req: Request, res: Response): Promise<void> {
     await prisma.batch.delete({
       where: { id: batchId },
     });
+    const projectId = await getActiveProjectId(req);
+    const userId = getActiveUserId(req);
+    await logActivity({
+      projectId,
+      userId,
+      action: "deleted_batch",
+      description: `Deleted a batch`,
+      entityType: "Batch",
+      entityId: batchId,
+    });
+
     res.json({ message: "Batch and all related bricks deleted successfully" });
   } catch (error) {
     res.status(500).json({ error: "Failed to delete batch" });

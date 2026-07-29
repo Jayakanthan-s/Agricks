@@ -46,3 +46,15 @@ export async function getActiveProjectId(req: Request): Promise<string> {
   return defaultProj.id;
 }
 
+export function getActiveUserId(req: Request): string | undefined {
+  const authHeader = req.headers["authorization"];
+  if (authHeader && authHeader.startsWith("Bearer ")) {
+    const token = authHeader.substring(7);
+    // Token structure: "mock-jwt-token-for-role-user.id"
+    const match = token.match(/mock-jwt-token-for-.*-(.*)$/);
+    if (match && match[1]) {
+      return match[1];
+    }
+  }
+  return undefined;
+}

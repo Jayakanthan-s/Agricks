@@ -1,5 +1,6 @@
 import { Request, Response } from "express";
-import { prisma, getActiveProjectId } from "../config/db.js";
+import { prisma, getActiveProjectId, getActiveUserId } from "../config/db.js";
+import { logActivity } from "../utils/activityLogger.js";
 
 export async function getMaterials(req: Request, res: Response): Promise<void> {
   try {
@@ -25,6 +26,17 @@ export async function createMaterial(req: Request, res: Response): Promise<void>
     const material = await prisma.material.create({
       data: { name, description, projectId },
     });
+
+    const userId = getActiveUserId(req);
+    await logActivity({
+      projectId,
+      userId,
+      action: "created_material",
+      description: `Added new material "${material.name}"`,
+      entityType: "Material",
+      entityId: material.id,
+    });
+
     res.status(201).json(material);
   } catch (error: any) {
     if (error?.code === "P2002") {
@@ -60,6 +72,18 @@ export async function updateMaterial(req: Request, res: Response): Promise<void>
       where: { id: materialId },
       data: { name, description },
     });
+
+    const projectId = await getActiveProjectId(req);
+    const userId = getActiveUserId(req);
+    await logActivity({
+      projectId,
+      userId,
+      action: "updated_material",
+      description: `Updated material "${material.name}"`,
+      entityType: "Material",
+      entityId: material.id,
+    });
+
     res.json(material);
   } catch (error: any) {
     res.status(500).json({ error: "Failed to update material" });
@@ -77,6 +101,18 @@ export async function deleteMaterial(req: Request, res: Response): Promise<void>
     await prisma.material.delete({
       where: { id: materialId },
     });
+
+    const projectId = await getActiveProjectId(req);
+    const userId = getActiveUserId(req);
+    await logActivity({
+      projectId,
+      userId,
+      action: "deleted_material",
+      description: `Deleted a material`,
+      entityType: "Material",
+      entityId: materialId,
+    });
+
     res.json({ message: "Material deleted successfully" });
   } catch (error) {
     res.status(500).json({ error: "Failed to delete material" });

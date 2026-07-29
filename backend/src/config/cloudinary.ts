@@ -62,6 +62,7 @@ export async function uploadImage(file: Express.Multer.File): Promise<string> {
     }
 
     // Return static serve path
-    return `/uploads/${newFilename}`;
+    const baseUrl = process.env.API_BASE_URL || `http://localhost:${process.env.PORT || 5000}`;
+    return `${baseUrl}/uploads/${newFilename}`;
   }
 }

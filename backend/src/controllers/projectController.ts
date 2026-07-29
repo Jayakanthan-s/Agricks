@@ -256,3 +256,33 @@ export async function updateProjectName(req: Request, res: Response): Promise<vo
         res.status(500).json({ error: "Failed to update workspace name", details: error.message });
     }
 }
+
+export async function getProjectActivity(req: Request, res: Response): Promise<void> {
+    try {
+        const projectId = req.params.id as string;
+        if (!projectId) {
+            res.status(400).json({ error: "Project id is required" });
+            return;
+        }
+
+        const activities = await prisma.activityLog.findMany({
+            where: { projectId },
+            include: {
+                user: {
+                    select: {
+                        id: true,
+                        name: true,
+                        avatar: true,
+                        role: true,
+                    },
+                },
+            },
+            orderBy: { createdAt: "desc" },
+            take: 50, // Limit to last 50 events to prevent massive payload loading
+        });
+
+        res.json(activities);
+    } catch (error: any) {
+        res.status(500).json({ error: "Failed to fetch project activities", details: error.message });
+    }
+}

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from "react";
+import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { api } from "../hooks/useApi";
 import {
@@ -12,7 +13,8 @@ import {
     X,
     Users,
     Copy,
-    FolderOpen
+    FolderOpen,
+    History
 } from "lucide-react";
 
 interface ProjectMember {
@@ -38,6 +40,7 @@ const panelClass =
 
 export const Workspaces: React.FC = () => {
     const { user, activeProjectId, setActiveProject } = useAuth();
+    const navigate = useNavigate();
     const [workspaces, setWorkspaces] = useState<Project[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
@@ -53,6 +56,13 @@ export const Workspaces: React.FC = () => {
     const [editingId, setEditingId] = useState<string | null>(null);
     const [editName, setEditName] = useState("");
     const [updating, setUpdating] = useState(false);
+
+    // Modals
+    const [rosterModal, setRosterModal] = useState<Project | null>(null);
+
+    const handleViewActivity = (project: Project) => {
+        navigate(`/workspaces/${project.id}/activity`);
+    };
 
     const fetchWorkspaces = useCallback(async () => {
         if (!user?.id) return;
@@ -370,10 +380,13 @@ export const Workspaces: React.FC = () => {
                                             </span>
                                         </td>
                                         <td className="px-5 py-4">
-                                            <div className="flex items-center gap-1.5 text-xs text-slate-500 font-semibold">
-                                                <Users className="h-3.5 w-3.5 text-slate-400" />
-                                                <span>{proj.members?.length || 1} members</span>
-                                            </div>
+                                            <button
+                                                onClick={() => setRosterModal(proj)}
+                                                className="flex items-center gap-1.5 text-xs text-slate-500 font-semibold hover:text-blue-600 transition cursor-pointer"
+                                            >
+                                                <Users className="h-3.5 w-3.5" />
+                                                <span className="underline decoration-slate-300 underline-offset-2">{proj.members?.length || 1} members</span>
+                                            </button>
                                         </td>
                                         <td className="px-5 py-4 font-semibold text-xs text-slate-600 font-mono">
                                             {proj.inviteCode}
@@ -390,6 +403,13 @@ export const Workspaces: React.FC = () => {
                                                         <span>Quick Switch</span>
                                                     </button>
                                                 )}
+                                                <button
+                                                    onClick={() => handleViewActivity(proj)}
+                                                    className="p-1.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition"
+                                                    title="View Activity History"
+                                                >
+                                                    <History className="h-3.5 w-3.5" />
+                                                </button>
                                                 <button
                                                     onClick={() => handleCopyLink(proj.inviteCode)}
                                                     className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition"
@@ -435,6 +455,37 @@ export const Workspaces: React.FC = () => {
                     </table>
                 </div>
             </div>
+
+            {/* ROSTER MODAL */}
+            {rosterModal && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4 animate-fade-in">
+                    <div className="w-full max-w-md rounded-[24px] bg-white shadow-2xl p-6">
+                        <div className="flex items-center justify-between mb-4">
+                            <h2 className="text-lg font-bold text-slate-800 font-sans">Workspace Roster</h2>
+                            <button onClick={() => setRosterModal(null)} className="p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-full transition">
+                                <X className="h-5 w-5" />
+                            </button>
+                        </div>
+                        <p className="text-xs text-slate-500 mb-6 font-sans">Members with active access to <span className="font-bold">{rosterModal.name}</span></p>
+
+                        <div className="space-y-3 max-h-[60vh] overflow-y-auto pr-2">
+                            {rosterModal.members?.map((member) => (
+                                <div key={member.id} className="flex items-center gap-3 p-3 rounded-2xl border border-slate-100 bg-slate-50">
+                                    <div className="flex bg-blue-100 text-blue-700 h-10 w-10 shrink-0 items-center justify-center rounded-full font-bold text-sm shadow-inner uppercase overflow-hidden">
+                                        {member.user.avatar ? <img src={member.user.avatar} className="object-cover w-full h-full" referrerPolicy="no-referrer" /> : member.user.name.charAt(0)}
+                                    </div>
+                                    <div className="flex-1">
+                                        <div className="text-sm font-bold text-slate-800 font-sans">{member.user.name} <span className="text-[10px] text-slate-400 block">{member.user.email}</span></div>
+                                    </div>
+                                    <span className={`px-2 py-1 text-[10px] font-bold rounded-full ${member.role === 'Owner' ? 'bg-slate-200 text-slate-700' : 'bg-emerald-100 text-emerald-700'}`}>
+                                        {member.role}
+                                    </span>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 };

@@ -1,5 +1,6 @@
 import { Request, Response } from "express";
 import { prisma } from "../config/db.js";
+import { uploadImage } from "../config/cloudinary.js";
 
 // Helper to determine the email and profile from credentialToken
 async function verifyGoogleToken(credentialToken: string) {
@@ -254,27 +255,45 @@ export async function googleLogin(req: Request, res: Response): Promise<void> {
 
 export async function updateProfile(req: Request, res: Response): Promise<void> {
   const { userId, username } = req.body;
-  if (!userId || !username) {
-    res.status(450).json({ success: false, message: "User ID and new username are required" });
+  if (!userId) {
+    res.status(400).json({ success: false, message: "User ID is required" });
     return;
   }
 
   try {
-    const existing = await prisma.user.findFirst({
-      where: {
-        name: { equals: username, mode: 'insensitive' },
-        id: { not: userId }
-      }
-    });
+    if (username) {
+      const existing = await prisma.user.findFirst({
+        where: {
+          name: { equals: username, mode: 'insensitive' },
+          id: { not: userId }
+        }
+      });
 
-    if (existing) {
-      res.status(400).json({ success: false, message: "Username is not available. Please choose another." });
-      return;
+      if (existing) {
+        res.status(400).json({ success: false, message: "Username is not available. Please choose another." });
+        return;
+      }
+    }
+
+    let avatarUrl: string | undefined;
+
+    if ((req as any).file) {
+      try {
+        const resultUrl = await uploadImage((req as any).file);
+        avatarUrl = resultUrl;
+      } catch (uploadObjError: any) {
+        console.error("Failed to upload avatar:", uploadObjError);
+        res.status(500).json({ success: false, message: "Failed to upload avatar" });
+        return;
+      }
     }
 
     const updatedUser = await prisma.user.update({
       where: { id: userId },
-      data: { name: username },
+      data: {
+        ...(username && { name: username }),
+        ...(avatarUrl && { avatar: avatarUrl })
+      },
     });
 
     const rawUserDoc = await prisma.$runCommandRaw({
@@ -291,6 +310,7 @@ export async function updateProfile(req: Request, res: Response): Promise<void> 
         username: updatedUser.name,
         email: updatedUser.email,
         role: updatedUser.role,
+        avatar: updatedUser.avatar,
         hasPassword: !!dbPassword,
       }
     });

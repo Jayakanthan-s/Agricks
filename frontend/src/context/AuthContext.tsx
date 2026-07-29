@@ -66,6 +66,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const setActiveProject = (projectId: string, projectName: string) => {
     if (user) {
+      if (user.activeProjectId === projectId) {
+        return;
+      }
       const updatedUser = { ...user, activeProjectId: projectId, activeProjectName: projectName };
       setUser(updatedUser);
       localStorage.setItem("agricks_user", JSON.stringify(updatedUser));

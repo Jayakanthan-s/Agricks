@@ -16,6 +16,7 @@ import { Workspaces } from "./pages/Workspaces";
 import { Profile } from "./pages/Profile";
 import { Settings } from "./pages/Settings";
 import { ResetPassword } from "./pages/ResetPassword";
+import { AuditLog } from "./pages/AuditLog";
 
 // Instantiate Query Client for React Query caching
 const queryClient = new QueryClient({
@@ -119,6 +120,7 @@ const router = createBrowserRouter([
           { path: "reports", element: <Reports /> },
           { path: "batches", element: <Batches /> },
           { path: "workspaces", element: <Workspaces /> },
+          { path: "workspaces/:id/activity", element: <AuditLog /> },
           { path: "profile", element: <Profile /> },
           { path: "settings", element: <Settings /> },
         ]

@@ -307,8 +307,12 @@ export const Navbar: React.FC = () => {
                     onClick={() => setShowProfileDropdown(!showProfileDropdown)}
                     className="flex items-center justify-center rounded-full p-1 hover:bg-slate-50 transition border border-transparent hover:border-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-100"
                   >
-                    <div className="flex h-9 w-9 items-center justify-center rounded-full bg-blue-100 text-blue-700 border border-blue-200 text-sm font-bold shadow-sm font-sans shrink-0">
-                      {user.username ? user.username.charAt(0).toUpperCase() : "U"}
+                    <div className="flex h-9 w-9 items-center justify-center rounded-full bg-blue-100 text-blue-700 border border-blue-200 text-sm font-bold shadow-sm font-sans shrink-0 overflow-hidden">
+                      {user.avatar ? (
+                        <img src={user.avatar} alt="Profile" className="h-full w-full object-cover" referrerPolicy="no-referrer" />
+                      ) : (
+                        user.username ? user.username.charAt(0).toUpperCase() : "U"
+                      )}
                     </div>
                   </button>
 

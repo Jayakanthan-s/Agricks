@@ -1,5 +1,6 @@
 import { Request, Response } from "express";
-import { prisma, getActiveProjectId } from "../config/db.js";
+import { prisma, getActiveProjectId, getActiveUserId } from "../config/db.js";
+import { logActivity } from "../utils/activityLogger.js";
 import { uploadImage } from "../config/cloudinary.js";
 import fs from "fs";
 
@@ -212,6 +213,17 @@ export async function updateBrickDetails(req: Request, res: Response): Promise<v
         acidCuringTest: true,
         customTests: true,
       },
+    });
+
+    const projectId = await getActiveProjectId(req);
+    const userId = getActiveUserId(req);
+    await logActivity({
+      projectId,
+      userId,
+      action: "updated_brick",
+      description: `Updated physical properties or imagery for brick ${completeBrick?.brick_name}`,
+      entityType: "Brick",
+      entityId: brickId,
     });
 
     res.json(completeBrick);

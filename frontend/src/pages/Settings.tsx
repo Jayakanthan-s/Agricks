@@ -8,8 +8,10 @@ const panelClass = "rounded-[28px] border border-slate-200 bg-white shadow-[0_18
 export const Settings: React.FC = () => {
     const { user, login } = useAuth();
 
-    // Profile (Username) settings state
-    const [username, setUsername] = useState(user?.username || "");
+    // Profile Settings state
+    const [username, setUsername] = useState("");
+    const [avatarFile, setAvatarFile] = useState<File | null>(null);
+    const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
     const [profileLoading, setProfileLoading] = useState(false);
     const [profileSuccess, setProfileSuccess] = useState<string | null>(null);
     const [profileError, setProfileError] = useState<string | null>(null);
@@ -33,19 +35,23 @@ export const Settings: React.FC = () => {
 
     const handleUpdateProfile = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (!username.trim()) {
-            setProfileError("Username cannot be empty");
-            return;
-        }
 
         setProfileLoading(true);
         setProfileSuccess(null);
         setProfileError(null);
 
         try {
-            const res = await api.put("/auth/profile", {
-                userId: user.id,
-                username: username.trim(),
+            const formData = new FormData();
+            formData.append("userId", user.id);
+            formData.append("username", username.trim());
+            if (avatarFile) {
+                formData.append("avatar", avatarFile);
+            }
+
+            const res = await api.put("/auth/profile", formData, {
+                headers: {
+                    "Content-Type": "multipart/form-data",
+                }
             });
 
             if (res.data.success) {
@@ -56,9 +62,12 @@ export const Settings: React.FC = () => {
                 const updatedUser = {
                     ...user,
                     username: res.data.user.username,
+                    avatar: res.data.user.avatar,
                     hasPassword: res.data.user.hasPassword
                 };
                 login(updatedUser, savedToken);
+                setAvatarFile(null);
+                setAvatarPreview(null);
             }
         } catch (err: any) {
             console.error(err);
@@ -133,68 +142,127 @@ export const Settings: React.FC = () => {
                 </p>
             </div>
 
-            <div className="grid gap-8 md:grid-cols-2">
-                {/* Username form */}
+            <div className="max-w-2xl mx-auto">
+                {/* Unified Account form */}
                 <div className={panelClass}>
                     <div className="flex items-center gap-2 mb-6">
                         <User className="h-5 w-5 text-blue-500" />
                         <h2 className="text-lg font-bold text-slate-900 font-sans">Profile Details</h2>
                     </div>
 
-                    <form onSubmit={handleUpdateProfile} className="space-y-4">
-                        <div>
-                            <label htmlFor="user-email" className="block text-xs font-bold uppercase tracking-wider text-slate-400">
-                                Email Address
-                            </label>
-                            <input
-                                id="user-email"
-                                type="text"
-                                disabled
-                                value={user.email}
-                                className="mt-2 block w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm text-slate-400 cursor-not-allowed"
-                            />
+                    <form onSubmit={handleUpdateProfile} className="space-y-6">
+                        {/* Avatar Upload */}
+                        <div className="flex items-center gap-5">
+                            <div className="h-16 w-16 overflow-hidden rounded-full border border-slate-200 bg-slate-50 flex items-center justify-center shrink-0 shadow-sm relative group cursor-pointer" onClick={() => document.getElementById("avatar-upload")?.click()}>
+                                {avatarPreview ? (
+                                    <img src={avatarPreview} alt="Preview" className="h-full w-full object-cover" />
+                                ) : user.avatar ? (
+                                    <img src={user.avatar} alt="Current Avatar" className="h-full w-full object-cover" referrerPolicy="no-referrer" />
+                                ) : (
+                                    <span className="text-xl font-bold text-slate-400 font-sans">
+                                        {username ? username.charAt(0).toUpperCase() : "U"}
+                                    </span>
+                                )}
+                                <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                                    <span className="text-[10px] text-white font-semibold uppercase tracking-wider">Change</span>
+                                </div>
+                            </div>
+                            <div className="flex-1">
+                                <label className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">
+                                    Profile Picture
+                                </label>
+                                <input
+                                    type="file"
+                                    id="avatar-upload"
+                                    accept="image/*"
+                                    onChange={(e) => {
+                                        const file = e.target.files?.[0];
+                                        if (file) {
+                                            setAvatarFile(file);
+                                            setAvatarPreview(URL.createObjectURL(file));
+                                        }
+                                    }}
+                                    className="hidden"
+                                />
+                                <div className="flex gap-3">
+                                    <button
+                                        type="button"
+                                        onClick={() => document.getElementById("avatar-upload")?.click()}
+                                        className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition shadow-sm"
+                                    >
+                                        Choose File
+                                    </button>
+                                    {(avatarPreview || avatarFile) && (
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                setAvatarFile(null);
+                                                setAvatarPreview(null);
+                                            }}
+                                            className="rounded-xl px-3 py-1.5 text-xs font-semibold text-red-500 hover:bg-red-50 transition"
+                                        >
+                                            Remove Preview
+                                        </button>
+                                    )}
+                                </div>
+                                <p className="text-[10px] text-slate-400 mt-2">JPG, PNG, or WebP. Max 5MB.</p>
+                            </div>
                         </div>
 
-                        <div>
-                            <label htmlFor="username-input" className="block text-xs font-bold uppercase tracking-wider text-slate-400">
-                                Username
-                            </label>
-                            <input
-                                id="username-input"
-                                type="text"
-                                value={username}
-                                onChange={(e) => setUsername(e.target.value)}
-                                className="mt-2 block w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-800 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 hover:border-slate-300 transition"
-                                placeholder="Enter new username"
-                            />
+                        <div className="space-y-4">
+                            <div>
+                                <label htmlFor="user-email" className="block text-xs font-bold uppercase tracking-wider text-slate-400">
+                                    Email Address
+                                </label>
+                                <input
+                                    id="user-email"
+                                    type="text"
+                                    disabled
+                                    value={user.email}
+                                    className="mt-2 block w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm text-slate-400 cursor-not-allowed"
+                                />
+                            </div>
+
+                            <div>
+                                <label htmlFor="username-input" className="block text-xs font-bold uppercase tracking-wider text-slate-400">
+                                    Username
+                                </label>
+                                <input
+                                    id="username-input"
+                                    type="text"
+                                    value={username}
+                                    onChange={(e) => setUsername(e.target.value)}
+                                    className="mt-2 block w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-800 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 hover:border-slate-300 transition placeholder:text-slate-300"
+                                    placeholder={user.username || "Enter new username"}
+                                />
+                            </div>
+                            {profileSuccess && (
+                                <div className="flex items-center gap-2 rounded-xl bg-emerald-50 border border-emerald-100 p-3 text-xs font-semibold text-emerald-600 mt-4">
+                                    <CheckCircle2 className="h-4 w-4 shrink-0" />
+                                    {profileSuccess}
+                                </div>
+                            )}
+
+                            {profileError && (
+                                <div className="flex items-center gap-2 rounded-xl bg-rose-50 border border-rose-100 p-3 text-xs font-semibold text-rose-600 mt-4">
+                                    <AlertCircle className="h-4 w-4 shrink-0" />
+                                    {profileError}
+                                </div>
+                            )}
+
+                            <button
+                                type="submit"
+                                disabled={profileLoading}
+                                className="w-full flex justify-center items-center rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow hover:bg-blue-700 transition disabled:opacity-50 mt-4"
+                            >
+                                {profileLoading ? "Saving Changes..." : "Save Profile"}
+                            </button>
                         </div>
-
-                        {profileSuccess && (
-                            <div className="flex items-center gap-2 rounded-xl bg-emerald-50 border border-emerald-100 p-3 text-xs font-semibold text-emerald-600">
-                                <CheckCircle2 className="h-4 w-4 shrink-0" />
-                                {profileSuccess}
-                            </div>
-                        )}
-
-                        {profileError && (
-                            <div className="flex items-center gap-2 rounded-xl bg-rose-50 border border-rose-100 p-3 text-xs font-semibold text-rose-600">
-                                <AlertCircle className="h-4 w-4 shrink-0" />
-                                {profileError}
-                            </div>
-                        )}
-
-                        <button
-                            type="submit"
-                            disabled={profileLoading}
-                            className="w-full flex justify-center items-center rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow hover:bg-blue-700 transition disabled:opacity-50"
-                        >
-                            {profileLoading ? "Saving Changes..." : "Save Username"}
-                        </button>
                     </form>
-                </div>
 
-                {/* Password form */}
-                <div className={panelClass}>
+                    <div className="h-px bg-slate-100 my-8" />
+
+                    {/* Password form */}
                     <div className="flex items-center gap-2 mb-6">
                         <Lock className="h-5 w-5 text-blue-500" />
                         <h2 className="text-lg font-bold text-slate-900 font-sans">Update Password</h2>
