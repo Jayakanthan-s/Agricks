@@ -29,7 +29,10 @@ export async function uploadImage(file: Express.Multer.File): Promise<string> {
       // Upload using Streamifier or temp file path
       cloudinary.uploader.upload(
         file.path,
-        { folder: "agrobrick" },
+        {
+          folder: "agrobrick",
+          resource_type: "auto",
+        },
         (error, result) => {
           // Remove local temporary file
           if (fs.existsSync(file.path)) {
@@ -50,7 +53,7 @@ export async function uploadImage(file: Express.Multer.File): Promise<string> {
       fs.mkdirSync(publicUploadsDir, { recursive: true });
     }
 
-    const fileExt = path.extname(file.originalname) || ".jpg";
+    const fileExt = path.extname(file.originalname) || "";
     const randomName = crypto.randomBytes(8).toString("hex");
     const newFilename = `${Date.now()}-${randomName}${fileExt}`;
     const destinationPath = path.join(publicUploadsDir, newFilename);

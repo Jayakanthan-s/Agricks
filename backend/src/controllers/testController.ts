@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 import { prisma } from "../config/db.js";
 import { calculateAndStoreBrickStatus } from "./brickController.js";
+import { notifyTestResultCompleted } from "./notificationController.js";
 
 function getBrickId(req: Request): string {
   const id = req.params.id;
@@ -64,6 +65,12 @@ export async function addOrUpdateCtmTest(req: Request, res: Response): Promise<v
     });
 
     await calculateAndStoreBrickStatus(brick_id);
+
+    notifyTestResultCompleted({
+      brickId: brick_id,
+      testName: "CTM Compressive Strength",
+      summary: `Compressive Strength: ${compressive_strength.toFixed(2)} MPa (Load: ${loadVal} kN)`,
+    });
 
     const updatedBrick = await prisma.brick.findUnique({
       where: { id: brick_id },
@@ -137,6 +144,12 @@ export async function addOrUpdateFlexuralTest(req: Request, res: Response): Prom
     });
 
     await calculateAndStoreBrickStatus(brick_id);
+
+    notifyTestResultCompleted({
+      brickId: brick_id,
+      testName: "Flexural Strength",
+      summary: `Flexural Strength: ${flexural_strength.toFixed(2)} MPa (Load: ${loadVal} kN, Span: ${spanVal} mm)`,
+    });
 
     const updatedBrick = await prisma.brick.findUnique({
       where: { id: brick_id },
@@ -261,6 +274,12 @@ export async function completeWaterAbsorptionTest(req: Request, res: Response): 
 
     await calculateAndStoreBrickStatus(brick_id);
 
+    notifyTestResultCompleted({
+      brickId: brick_id,
+      testName: "Water Absorption",
+      summary: `Water Absorption: ${percentage.toFixed(2)}% (Dry: ${test.dry_weight}g, Wet: ${wetVal}g)`,
+    });
+
     const updatedBrick = await prisma.brick.findUnique({
       where: { id: brick_id },
       include: { ctmTest: true, flexuralTest: true, waterAbsorptionTest: true },
@@ -309,6 +328,12 @@ export async function addCustomTest(req: Request, res: Response): Promise<void> 
     });
 
     await calculateAndStoreBrickStatus(brick_id);
+
+    notifyTestResultCompleted({
+      brickId: brick_id,
+      testName: test_name,
+      summary: `Result: ${numericVal} ${unit}${notes ? ` (${notes})` : ""}`,
+    });
 
     res.status(201).json(customTest);
   } catch (error: any) {
@@ -428,6 +453,12 @@ export async function completeAcidCuring(req: Request, res: Response): Promise<v
     });
 
     await calculateAndStoreBrickStatus(brick_id);
+
+    notifyTestResultCompleted({
+      brickId: brick_id,
+      testName: "Acid Curing Compressive Strength",
+      summary: `Compressive Strength: ${compressive_strength.toFixed(2)} MPa (Load: ${loadVal} kN)`,
+    });
 
     const updatedBrick = await prisma.brick.findUnique({
       where: { id: brick_id },

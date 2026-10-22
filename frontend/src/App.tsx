@@ -17,6 +17,10 @@ import { Profile } from "./pages/Profile";
 import { Settings } from "./pages/Settings";
 import { ResetPassword } from "./pages/ResetPassword";
 import { AuditLog } from "./pages/AuditLog";
+import { Chat } from "./pages/Chat";
+import { SocketProvider } from "./context/SocketContext";
+import { NotificationProvider } from "./context/NotificationContext";
+import { ToastContainer } from "./components/ToastContainer";
 
 // Instantiate Query Client for React Query caching
 const queryClient = new QueryClient({
@@ -83,7 +87,12 @@ const AuthRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
 const RootLayout = () => {
   return (
     <AuthProvider>
-      <Outlet />
+      <SocketProvider>
+        <NotificationProvider>
+          <ToastContainer />
+          <Outlet />
+        </NotificationProvider>
+      </SocketProvider>
     </AuthProvider>
   );
 };
@@ -119,6 +128,7 @@ const router = createBrowserRouter([
           { path: "bricks/:id", element: <BrickDetails /> },
           { path: "reports", element: <Reports /> },
           { path: "batches", element: <Batches /> },
+          { path: "chat", element: <Chat /> },
           { path: "workspaces", element: <Workspaces /> },
           { path: "workspaces/:id/activity", element: <AuditLog /> },
           { path: "profile", element: <Profile /> },

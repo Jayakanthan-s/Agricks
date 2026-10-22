@@ -5,6 +5,8 @@ backend/.env
 frontend/.env
 dist/
 build/
+backend/dist/
+backend/uploads/
 backend/public/uploads/
 .DS_Store
 *.log

@@ -17,17 +17,34 @@ import {
   Database,
   CalendarDays,
   Briefcase,
+  MessageSquare,
+  Bell,
+  Check,
 } from "lucide-react";
+import { useNotifications } from "../context/NotificationContext";
 
 export const Navbar: React.FC = () => {
   const { user, logout } = useAuth();
+  const {
+    notifications,
+    unreadNotificationCount,
+    unreadChatCount,
+    markNotificationAsRead,
+    markAllNotificationsAsRead,
+  } = useNotifications();
+
   const [showProfileDropdown, setShowProfileDropdown] = useState(false);
+  const [showNotificationDropdown, setShowNotificationDropdown] = useState(false);
   const profileRef = React.useRef<HTMLDivElement>(null);
+  const notifRef = React.useRef<HTMLDivElement>(null);
 
   React.useEffect(() => {
     const handleOutsideClick = (e: MouseEvent) => {
       if (profileRef.current && !profileRef.current.contains(e.target as Node)) {
         setShowProfileDropdown(false);
+      }
+      if (notifRef.current && !notifRef.current.contains(e.target as Node)) {
+        setShowNotificationDropdown(false);
       }
     };
     document.addEventListener("mousedown", handleOutsideClick);
@@ -193,6 +210,17 @@ export const Navbar: React.FC = () => {
               <Briefcase className="h-4 w-4" />
               Workspaces
             </Link>
+            <Link to="/chat" className={linkClass("/chat")}>
+              <div className="relative flex items-center">
+                <MessageSquare className="h-4 w-4" />
+                {unreadChatCount > 0 && (
+                  <span className="absolute -top-1.5 -right-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-blue-600 px-1 text-[9px] font-bold text-white shadow-sm ring-2 ring-white animate-pulse">
+                    {unreadChatCount > 9 ? "9+" : unreadChatCount}
+                  </span>
+                )}
+              </div>
+              Chat
+            </Link>
           </div>
 
           {/* Global Search & Date Selector */}
@@ -301,6 +329,105 @@ export const Navbar: React.FC = () => {
           <div className="flex items-center gap-4">
             {user && (
               <div className="flex items-center gap-3">
+                {/* Notifications Bell Dropdown */}
+                <div ref={notifRef} className="relative">
+                  <button
+                    onClick={() => setShowNotificationDropdown(!showNotificationDropdown)}
+                    className="relative flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50 hover:text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-100"
+                    title="Notifications"
+                  >
+                    <Bell className="h-4 w-4" />
+                    {unreadNotificationCount > 0 && (
+                      <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white shadow-sm ring-2 ring-white animate-pulse">
+                        {unreadNotificationCount > 9 ? "9+" : unreadNotificationCount}
+                      </span>
+                    )}
+                  </button>
+
+                  {showNotificationDropdown && (
+                    <div className="absolute right-0 top-full z-50 mt-2 w-80 sm:w-96 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl shadow-slate-200/80 animate-fade-in">
+                      <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50/70 px-4 py-3">
+                        <div className="flex items-center gap-2">
+                          <span className="text-sm font-bold text-slate-800">Notifications</span>
+                          {unreadNotificationCount > 0 && (
+                            <span className="rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-bold text-red-600">
+                              {unreadNotificationCount} new
+                            </span>
+                          )}
+                        </div>
+                        {unreadNotificationCount > 0 && (
+                          <button
+                            onClick={() => markAllNotificationsAsRead()}
+                            className="flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-700 transition"
+                          >
+                            <Check className="h-3.5 w-3.5" />
+                            Mark all read
+                          </button>
+                        )}
+                      </div>
+
+                      <div className="max-h-80 overflow-y-auto divide-y divide-slate-100">
+                        {notifications.length > 0 ? (
+                          notifications.map((n) => {
+                            const isTest = n.type === "test_completed";
+                            return (
+                              <div
+                                key={n.id}
+                                onClick={() => {
+                                  if (!n.isRead) markNotificationAsRead(n.id);
+                                  setShowNotificationDropdown(false);
+                                  if (n.link) {
+                                    window.location.href = n.link;
+                                  }
+                                }}
+                                className={`flex items-start gap-3 p-3.5 transition cursor-pointer hover:bg-slate-50 ${
+                                  !n.isRead ? "bg-blue-50/30" : ""
+                                }`}
+                              >
+                                <div className="shrink-0 mt-0.5">
+                                  {isTest ? (
+                                    <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700 font-bold border border-emerald-200 shadow-sm">
+                                      <Beaker className="h-4 w-4" />
+                                    </div>
+                                  ) : (
+                                    <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-blue-100 text-blue-700 font-bold border border-blue-200 shadow-sm">
+                                      <MessageSquare className="h-4 w-4" />
+                                    </div>
+                                  )}
+                                </div>
+                                <div className="flex-1 min-w-0">
+                                  <div className="flex items-center justify-between gap-1">
+                                    <p className="text-xs font-bold text-slate-800 truncate">
+                                      {n.title}
+                                    </p>
+                                    {!n.isRead && (
+                                      <span className="h-2 w-2 rounded-full bg-blue-600 shrink-0 ring-2 ring-blue-100" />
+                                    )}
+                                  </div>
+                                  <p className="text-xs text-slate-600 line-clamp-2 mt-0.5 leading-relaxed">
+                                    {n.message}
+                                  </p>
+                                  <span className="text-[10px] text-slate-400 mt-1 block font-medium">
+                                    {new Date(n.createdAt).toLocaleTimeString([], {
+                                      hour: "2-digit",
+                                      minute: "2-digit",
+                                    })} • {new Date(n.createdAt).toLocaleDateString()}
+                                  </span>
+                                </div>
+                              </div>
+                            );
+                          })
+                        ) : (
+                          <div className="p-8 text-center text-xs text-slate-500">
+                            <Check className="mx-auto h-8 w-8 text-slate-300 mb-2" />
+                            No notifications yet. You're all caught up!
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
                 {/* Profile Dropdown */}
                 <div ref={profileRef} className="relative">
                   <button
@@ -382,6 +509,14 @@ export const Navbar: React.FC = () => {
         </Link>
         <Link to="/workspaces" className={linkClass("/workspaces")}>
           <Briefcase className="h-4 w-4" />
+        </Link>
+        <Link to="/chat" className={linkClass("/chat")}>
+          <div className="relative flex items-center">
+            <MessageSquare className="h-4 w-4" />
+            {unreadChatCount > 0 && (
+              <span className="absolute -top-1 -right-1 h-2.5 w-2.5 rounded-full bg-blue-600 ring-2 ring-white animate-pulse" />
+            )}
+          </div>
         </Link>
       </div>
     </nav>
